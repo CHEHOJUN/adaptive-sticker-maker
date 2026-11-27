@@ -1,0 +1,60 @@
+{
+  "version": "0.1",
+  "id": "06_otsukare",
+  "size": {
+    "w": 370,
+    "h": 320
+  },
+  "layout_type": "B_overlap",
+  "layers": [
+    {
+      "id": "character",
+      "role": "character",
+      "src": "character.png",
+      "flip": "auto",
+      "facing": "right",
+      "bbox": [
+        116,
+        44,
+        169,
+        194
+      ]
+    },
+    {
+      "id": "text",
+      "role": "text",
+      "flip": "never",
+      "orientation": "upright",
+      "placement": "mirror_position",
+      "bbox": [
+        58,
+        154,
+        237,
+        54
+      ],
+      "variants": [
+        {
+          "when": {
+            "tone": "casual"
+          },
+          "src": "text.png",
+          "content": "おつかれ！"
+        },
+        {
+          "when": {
+            "tone": "polite"
+          },
+          "src": null,
+          "content": "お疲れさまです！",
+          "note": "作者が描くか、AI生成の文字画像候補を採用する想定"
+        }
+      ]
+    }
+  ],
+  "contrast": {
+    "auto_outline": true,
+    "outline_px": 3
+  },
+  "fallback": "input.png",
+  "inpainting_required": true
+}

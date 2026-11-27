@@ -1,0 +1,60 @@
+{
+  "version": "0.1",
+  "id": "01_ohayou",
+  "size": {
+    "w": 370,
+    "h": 320
+  },
+  "layout_type": "A_separated",
+  "layers": [
+    {
+      "id": "character",
+      "role": "character",
+      "src": "character.png",
+      "flip": "auto",
+      "facing": "right",
+      "bbox": [
+        113,
+        123,
+        148,
+        176
+      ]
+    },
+    {
+      "id": "text",
+      "role": "text",
+      "flip": "never",
+      "orientation": "upright",
+      "placement": "mirror_position",
+      "bbox": [
+        58,
+        26,
+        237,
+        55
+      ],
+      "variants": [
+        {
+          "when": {
+            "tone": "casual"
+          },
+          "src": "text.png",
+          "content": "おはよう！"
+        },
+        {
+          "when": {
+            "tone": "polite"
+          },
+          "src": null,
+          "content": "おはようございます！",
+          "note": "作者が描くか、AI生成の文字画像候補を採用する想定"
+        }
+      ]
+    }
+  ],
+  "contrast": {
+    "auto_outline": true,
+    "outline_px": 3
+  },
+  "fallback": "input.png",
+  "inpainting_required": false
+}

@@ -1,0 +1,60 @@
+{
+  "version": "0.1",
+  "id": "02_arigatou",
+  "size": {
+    "w": 370,
+    "h": 320
+  },
+  "layout_type": "A_separated",
+  "layers": [
+    {
+      "id": "character",
+      "role": "character",
+      "src": "character.png",
+      "flip": "auto",
+      "facing": "right",
+      "bbox": [
+        41,
+        104,
+        161,
+        194
+      ]
+    },
+    {
+      "id": "text",
+      "role": "text",
+      "flip": "never",
+      "orientation": "upright",
+      "placement": "mirror_position",
+      "bbox": [
+        119,
+        25,
+        229,
+        46
+      ],
+      "variants": [
+        {
+          "when": {
+            "tone": "casual"
+          },
+          "src": "text.png",
+          "content": "ありがとう！"
+        },
+        {
+          "when": {
+            "tone": "polite"
+          },
+          "src": null,
+          "content": "ありがとうございます！",
+          "note": "作者が描くか、AI生成の文字画像候補を採用する想定"
+        }
+      ]
+    }
+  ],
+  "contrast": {
+    "auto_outline": true,
+    "outline_px": 3
+  },
+  "fallback": "input.png",
+  "inpainting_required": false
+}

@@ -1,0 +1,60 @@
+{
+  "version": "0.1",
+  "id": "04_gomenne",
+  "size": {
+    "w": 370,
+    "h": 320
+  },
+  "layout_type": "B_overlap",
+  "layers": [
+    {
+      "id": "character",
+      "role": "character",
+      "src": "character.png",
+      "flip": "auto",
+      "facing": "right",
+      "bbox": [
+        108,
+        55,
+        168,
+        202
+      ]
+    },
+    {
+      "id": "text",
+      "role": "text",
+      "flip": "never",
+      "orientation": "upright",
+      "placement": "mirror_position",
+      "bbox": [
+        56,
+        199,
+        260,
+        60
+      ],
+      "variants": [
+        {
+          "when": {
+            "tone": "casual"
+          },
+          "src": "text.png",
+          "content": "ごめんね…"
+        },
+        {
+          "when": {
+            "tone": "polite"
+          },
+          "src": null,
+          "content": "申し訳ありません…",
+          "note": "作者が描くか、AI生成の文字画像候補を採用する想定"
+        }
+      ]
+    }
+  ],
+  "contrast": {
+    "auto_outline": true,
+    "outline_px": 3
+  },
+  "fallback": "input.png",
+  "inpainting_required": true
+}

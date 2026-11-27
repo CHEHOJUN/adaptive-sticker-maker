@@ -1,0 +1,72 @@
+{
+  "version": "0.1",
+  "id": "07_suki",
+  "size": {
+    "w": 370,
+    "h": 320
+  },
+  "layout_type": "C_bubble",
+  "layers": [
+    {
+      "id": "character",
+      "role": "character",
+      "src": "character.png",
+      "flip": "auto",
+      "facing": "right",
+      "bbox": [
+        30,
+        123,
+        153,
+        185
+      ]
+    },
+    {
+      "id": "bubble",
+      "role": "bubble",
+      "src": "bubble.png",
+      "flip": "follow_character",
+      "bbox": [
+        187,
+        27,
+        176,
+        146
+      ]
+    },
+    {
+      "id": "text",
+      "role": "text",
+      "flip": "never",
+      "orientation": "upright",
+      "placement": "mirror_position",
+      "bbox": [
+        205,
+        51,
+        120,
+        49
+      ],
+      "variants": [
+        {
+          "when": {
+            "tone": "casual"
+          },
+          "src": "text.png",
+          "content": "すき！"
+        },
+        {
+          "when": {
+            "tone": "polite"
+          },
+          "src": null,
+          "content": "大好きです！",
+          "note": "作者が描くか、AI生成の文字画像候補を採用する想定"
+        }
+      ]
+    }
+  ],
+  "contrast": {
+    "auto_outline": true,
+    "outline_px": 3
+  },
+  "fallback": "input.png",
+  "inpainting_required": false
+}

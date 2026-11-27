@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sticker.schema.json",
+  "title": "Adaptive Sticker v0.1",
+  "description": "適応型スタンプ1枚分のメタデータ。レイヤーは character / bubble / text の3種類（背景レイヤーは扱わない）。",
+  "type": "object",
+  "required": ["version", "id", "size", "layout_type", "layers", "fallback"],
+  "properties": {
+    "version": { "const": "0.1" },
+    "id": { "type": "string" },
+    "size": {
+      "type": "object",
+      "required": ["w", "h"],
+      "properties": {
+        "w": { "type": "integer", "maximum": 370 },
+        "h": { "type": "integer", "maximum": 320 }
+      }
+    },
+    "layout_type": {
+      "enum": ["A_separated", "B_overlap", "C_bubble"],
+      "description": "A: キャラと文字が離れている / B: 文字がキャラに重なっている / C: 文字が吹き出しの中"
+    },
+    "layers": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": ["id", "role", "flip"],
+        "properties": {
+          "id": { "type": "string" },
+          "role": { "enum": ["character", "bubble", "text"] },
+          "src": { "type": ["string", "null"], "description": "レイヤーPNG（スタンプと同じサイズ・透過）" },
+          "flip": {
+            "enum": ["auto", "follow_character", "never"],
+            "description": "auto: 送信位置に合わせて反転 / follow_character: キャラと一緒に反転（吹き出し） / never: 反転しない（文字）"
+          },
+          "facing": { "enum": ["left", "right"], "description": "character のみ。元画像で向いている方向" },
+          "orientation": { "const": "upright", "description": "text のみ。常に正方向" },
+          "placement": {
+            "enum": ["mirror_position", "fixed", "custom"],
+            "description": "text / bubble。mirror_position: 反転時に位置だけ左右対称へ移す（文字は反転しない） / fixed: 動かさない / custom: bbox_sent の位置に置く（Gemini の配置提案を作者が確定）"
+          },
+          "bbox_sent": {
+            "type": "array",
+            "items": { "type": "integer" },
+            "minItems": 4,
+            "maxItems": 4,
+            "description": "placement が custom のとき、送信（反転）時の [x, y, w, h]"
+          },
+          "face_bbox": {
+            "type": "array",
+            "items": { "type": "integer" },
+            "minItems": 4,
+            "maxItems": 4,
+            "description": "character のみ。元画像での顔の [x, y, w, h]（文字との重なり警告用）"
+          },
+          "bbox": {
+            "type": "array",
+            "items": { "type": "integer" },
+            "minItems": 4,
+            "maxItems": 4,
+            "description": "[x, y, w, h]"
+          },
+          "variants": {
+            "type": "array",
+            "description": "text のみ。条件ごとの文字画像",
+            "items": {
+              "type": "object",
+              "required": ["when", "content"],
+              "properties": {
+                "when": {
+                  "type": "object",
+                  "properties": {
+                    "tone": { "enum": ["casual", "polite"] },
+                    "audience": { "enum": ["one", "group"] }
+                  }
+                },
+                "src": { "type": ["string", "null"] },
+                "content": { "type": "string", "description": "文言（読み取り結果・候補）" },
+                "origin": {
+                  "enum": ["original", "artist", "ai"],
+                  "description": "文字画像の出どころ。original: 元スタンプ / artist: 作者が描いた画像 / ai: Gemini が生成し作者が採用した画像"
+                },
+                "bbox": {
+                  "type": "array",
+                  "items": { "type": "integer" },
+                  "minItems": 4,
+                  "maxItems": 4,
+                  "description": "この文字画像の [x, y, w, h]（省略時はレイヤーの bbox）"
+                },
+                "note": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "contrast": {
+      "type": "object",
+      "properties": {
+        "auto_outline": { "type": "boolean" },
+        "outline_px": { "type": "integer", "minimum": 0, "maximum": 8 }
+      }
+    },
+    "fallback": { "type": "string", "description": "従来アプリ用に合成済みの1枚（後方互換）" },
+    "inpainting_required": { "type": "boolean", "description": "B タイプで文字に隠れたキャラ部分の補完が必要か（キャラを生成するのはこの場合のみ）" }
+  }
+}

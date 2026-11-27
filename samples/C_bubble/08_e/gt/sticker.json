@@ -1,0 +1,72 @@
+{
+  "version": "0.1",
+  "id": "08_e",
+  "size": {
+    "w": 370,
+    "h": 320
+  },
+  "layout_type": "C_bubble",
+  "layers": [
+    {
+      "id": "character",
+      "role": "character",
+      "src": "character.png",
+      "flip": "auto",
+      "facing": "right",
+      "bbox": [
+        160,
+        114,
+        169,
+        194
+      ]
+    },
+    {
+      "id": "bubble",
+      "role": "bubble",
+      "src": "bubble.png",
+      "flip": "follow_character",
+      "bbox": [
+        17,
+        21,
+        196,
+        122
+      ]
+    },
+    {
+      "id": "text",
+      "role": "text",
+      "flip": "never",
+      "orientation": "upright",
+      "placement": "mirror_position",
+      "bbox": [
+        32,
+        47,
+        155,
+        44
+      ],
+      "variants": [
+        {
+          "when": {
+            "tone": "casual"
+          },
+          "src": "text.png",
+          "content": "えっ！？"
+        },
+        {
+          "when": {
+            "tone": "polite"
+          },
+          "src": null,
+          "content": "えっ、本当ですか！？",
+          "note": "作者が描くか、AI生成の文字画像候補を採用する想定"
+        }
+      ]
+    }
+  ],
+  "contrast": {
+    "auto_outline": true,
+    "outline_px": 3
+  },
+  "fallback": "input.png",
+  "inpainting_required": false
+}

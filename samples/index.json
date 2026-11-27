@@ -1,0 +1,56 @@
+[
+  {
+    "id": "01_ohayou",
+    "type": "A_separated",
+    "phrase": "おはよう！",
+    "path": "samples/A_separated/01_ohayou"
+  },
+  {
+    "id": "02_arigatou",
+    "type": "A_separated",
+    "phrase": "ありがとう！",
+    "path": "samples/A_separated/02_arigatou"
+  },
+  {
+    "id": "03_ryoukai",
+    "type": "A_separated",
+    "phrase": "りょうかい！",
+    "path": "samples/A_separated/03_ryoukai"
+  },
+  {
+    "id": "04_gomenne",
+    "type": "B_overlap",
+    "phrase": "ごめんね…",
+    "path": "samples/B_overlap/04_gomenne"
+  },
+  {
+    "id": "05_yatta",
+    "type": "B_overlap",
+    "phrase": "やったー！",
+    "path": "samples/B_overlap/05_yatta"
+  },
+  {
+    "id": "06_otsukare",
+    "type": "B_overlap",
+    "phrase": "おつかれ！",
+    "path": "samples/B_overlap/06_otsukare"
+  },
+  {
+    "id": "07_suki",
+    "type": "C_bubble",
+    "phrase": "すき！",
+    "path": "samples/C_bubble/07_suki"
+  },
+  {
+    "id": "08_e",
+    "type": "C_bubble",
+    "phrase": "えっ！？",
+    "path": "samples/C_bubble/08_e"
+  },
+  {
+    "id": "09_ryo",
+    "type": "C_bubble",
+    "phrase": "りょ！",
+    "path": "samples/C_bubble/09_ryo"
+  }
+]
