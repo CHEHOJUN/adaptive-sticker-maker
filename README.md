@@ -30,6 +30,12 @@ claude
 3. `M2: Gemini 모델 후보 2~3개를 정확도·응답 시간·비용으로 비교해줘. 그다음 업로드하면 Gemini가 자동으로 유형 판정·문구 읽기를 하게 붙여줘.`
 4. `M3: Gemini 분할로 마스크를 만들고 tools/eval_iou.py 점수를 보여줘. text·bubble 평균 0.90이 목표야.`
 
+## 배포 (Vercel)
+저장소 루트의 `vercel.json`이 빌드 방법을 지정합니다. Vercel 프로젝트의 **Root Directory는 비워 둔 채(저장소 루트)** 연결하세요.
+- 설치 `npm --prefix web ci` → 빌드 `npm --prefix web run build` → 배포 `web/dist`
+- M2부터는 루트 `api/`의 파일이 서버리스 함수(Gemini 프록시)가 되고, 키는 Vercel 환경 변수 `GEMINI_API_KEY`에 넣습니다.
+- Hobby(무료) 플랜은 비상업적 용도만 가능합니다(포트폴리오는 OK).
+
 ## 메모
 - AI 처리는 Gemini API를 씁니다. 캐릭터는 생성하지 않고 반전만 하며(B 유형의 가려진 부분만 예외), 말풍선·글자 배치 제안과 장면별 글자 이미지 생성을 Gemini에 맡깁니다. 웹사이트로 배포하며 이미지 처리는 브라우저에서 합니다. Gemini 키는 서버리스 프록시의 환경 변수(로컬 개발은 `.env`의 `GEMINI_API_KEY`, 이미 `.gitignore`에 있음)에 넣거나, 사용자가 사이트에서 직접 입력(BYOK)합니다.
 - 실제 작가 스탬프는 유료 티어 키로만 처리하세요 (무료 티어는 입력이 서비스 개선에 쓰일 수 있음).

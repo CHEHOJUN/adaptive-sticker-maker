@@ -52,5 +52,6 @@ npm run dev        # http://localhost:5173 (개발 서버에서만 out/ 저장 �
 npm test           # vitest (반전·합성·브러시 도구·sticker.json 스키마·정답 JSON 9건)
 npm run build      # tsc 타입 검사 + vite build → web/dist/
 ```
+- 배포는 Vercel. 루트 `vercel.json`(Root Directory = 저장소 루트, 출력 `web/dist`). 서버리스 함수는 루트 `api/`에 둔다.
 - 작업 상태는 메모리에만 있다(M1). 새로고침하거나, App에 훅을 추가해 HMR이 리셋되면 작업이 사라진다.
 (api/를 만들면 실행·테스트 명령을 여기에 추가할 것)
