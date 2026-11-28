@@ -57,5 +57,7 @@ npm run eval:analyze -- --models gemini-3.5-flash-lite --runs 3 --limit 9
 - Gemini 호출은 `web/src/lib/gemini/`(프롬프트·스키마·정규화·호출) 한 곳에서. Interactions API(`ai.interactions.create`)를 쓰고 **항상 `store: false`**(Google 측 저장 금지).
 - `/api/analyze`는 `api/analyze.ts`(Vercel)와 개발 서버(vite.config.ts)가 같은 `handler.ts`를 쓴다. 개발 서버는 루트 `.env`의 키를 읽는다.
 - 배포는 Vercel. 루트 `vercel.json`(Root Directory = 저장소 루트, 출력 `web/dist`). 서버리스 함수는 루트 `api/`에 둔다.
+  - 함수는 번들되지 않고 Node ESM으로 실행된다(루트 `package.json`의 `"type": "module"`). `api/`에서 불러오는 `web/src` 모듈의 상대 import에는 `.js` 확장자를 붙일 것(없으면 배포 후 함수가 시작 시 죽는다).
+  - 운영 주소: https://adaptive-sticker-maker.vercel.app (main에 push하면 자동 배포)
 - 작업 상태는 브라우저 IndexedDB에 저장된다(`web/src/lib/persist.ts`). 업로드 화면의 「保存した作業をすべて削除」로 지운다.
 (api/를 만들면 실행·테스트 명령을 여기에 추가할 것)
