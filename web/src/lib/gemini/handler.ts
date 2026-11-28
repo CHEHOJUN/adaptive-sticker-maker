@@ -30,7 +30,9 @@ const json = (status: number, body: unknown) =>
 
 export async function handleAnalyzeRequest(req: Request, env: HandlerEnv): Promise<Response> {
   if (req.method !== 'POST') return json(405, { error: 'POST だけ受け付けます' });
-  if (!env.GEMINI_API_KEY) return json(501, { error: 'サーバーに GEMINI_API_KEY が設定されていません', code: 'no_server_key' });
+  // ダッシュボードに貼り付けたときの前後の空白・改行を取り除く
+  const apiKey = env.GEMINI_API_KEY?.trim();
+  if (!apiKey) return json(501, { error: 'サーバーに GEMINI_API_KEY が設定されていません', code: 'no_server_key' });
   if (env.ACCESS_TOKEN && req.headers.get('x-access-token') !== env.ACCESS_TOKEN) {
     return json(401, { error: 'アクセストークンが違います', code: 'bad_token' });
   }
@@ -58,7 +60,7 @@ export async function handleAnalyzeRequest(req: Request, env: HandlerEnv): Promi
   if (size.width > 370 || size.height > 320) return json(400, { error: 'スタンプは 370×320 以内です' });
 
   try {
-    const out = await analyzeSticker({ apiKey: env.GEMINI_API_KEY, model, pngBase64: body.image, ...size });
+    const out = await analyzeSticker({ apiKey, model, pngBase64: body.image, ...size });
     return json(200, out);
   } catch (e) {
     if (e instanceof AnalyzeFormatError) return json(502, { error: `AI の応答を読み取れませんでした（${e.message}）`, code: 'format' });
