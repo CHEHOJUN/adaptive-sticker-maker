@@ -2,7 +2,7 @@
 import { GoogleGenAI } from '@google/genai';
 import type { AnalyzeResult } from '../../types';
 import { AnalyzeFormatError, normalizeResponse } from './normalize.js';
-import { RESPONSE_SCHEMA, SYSTEM_INSTRUCTION, USER_PROMPT, type ModelId } from './prompt.js';
+import { FALLBACK_MODEL, RESPONSE_SCHEMA, SYSTEM_INSTRUCTION, USER_PROMPT, type ModelId } from './prompt.js';
 
 export interface AnalyzeInput {
   apiKey: string;
@@ -14,11 +14,16 @@ export interface AnalyzeInput {
   thinkingLevel?: 'minimal' | 'low' | 'medium' | 'high';
   /** 判定全体（やり直しを含む）の上限（ミリ秒）。Vercel 関数の上限 60 秒に収まるよう既定 55 秒 */
   timeoutMs?: number;
+  /** 混雑（503）のとき FALLBACK_MODEL に切り替える（既定 true。モデル比較の評価では false） */
+  fallback?: boolean;
 }
 
 export interface AnalyzeOutput {
   result: AnalyzeResult;
+  /** 実際に答えたモデル */
   model: ModelId;
+  /** 混雑で切り替えたときの、もともと指定されたモデル */
+  fallbackFrom?: ModelId;
   ms: number;
   usage: { input: number; output: number; thought: number };
   attempts: number;
@@ -53,22 +58,32 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const MIN_RETRY_MS = 10_000;
 
 /**
- * 1回呼ぶ。混雑（503）のときだけ、時間が残っていれば少し待って1回やり直す
- * （429 の日次上限などは待っても無駄なのでそのまま返す）。
+ * 1回呼ぶ。混雑（503）のときは、時間が残っていれば
+ *  - 切り替え先のモデルがあればすぐそちらで1回（同じモデルの混雑はすぐには引かないため）
+ *  - なければ少し待って同じモデルで1回
+ * やり直す（429 の日次上限などは待っても無駄なのでそのまま返す）。
+ * state.model は切り替えたらそのまま後の呼び出しにも使う。
  */
-async function callOnce(ai: GoogleGenAI, input: AnalyzeInput, withThinking: boolean, deadline: number) {
+async function callOnce(ai: GoogleGenAI, input: AnalyzeInput, state: CallState, deadline: number) {
   try {
-    return await callRaw(ai, input, withThinking, deadline);
+    return await callRaw(ai, input, state.model, state.withThinking, deadline);
   } catch (e) {
     if (describeError(e).status !== 503 || deadline - Date.now() < MIN_RETRY_MS) throw e;
-    await sleep(2000);
-    return callRaw(ai, input, withThinking, deadline);
+    const next = input.fallback === false ? undefined : FALLBACK_MODEL[state.model];
+    if (next) state.model = next;
+    else await sleep(2000);
+    return callRaw(ai, input, state.model, state.withThinking, deadline);
   }
 }
 
-async function callRaw(ai: GoogleGenAI, input: AnalyzeInput, withThinking: boolean, deadline: number) {
+interface CallState {
+  model: ModelId;
+  withThinking: boolean;
+}
+
+async function callRaw(ai: GoogleGenAI, input: AnalyzeInput, model: ModelId, withThinking: boolean, deadline: number) {
   return ai.interactions.create({
-    model: input.model,
+    model,
     system_instruction: SYSTEM_INSTRUCTION,
     input: [
       { type: 'image', mime_type: 'image/png', data: input.pngBase64 },
@@ -98,19 +113,19 @@ export async function analyzeSticker(input: AnalyzeInput): Promise<AnalyzeOutput
   const started = Date.now();
   const deadline = started + (input.timeoutMs ?? 55_000);
   const usage = { input: 0, output: 0, thought: 0 };
-  let withThinking = true;
+  const state: CallState = { model: input.model, withThinking: true };
   let lastError: unknown;
   for (let attempt = 1; attempt <= 2; attempt++) {
     let res;
     try {
-      res = await callOnce(ai, input, withThinking, deadline);
+      res = await callOnce(ai, input, state, deadline);
     } catch (e) {
       const err = describeError(e);
       // thinking_level 非対応のモデルなら外して同じ回数の中でやり直す
-      if (!withThinking || !/thinking/i.test(err.message)) throw err;
-      withThinking = false;
+      if (!state.withThinking || !/thinking/i.test(err.message)) throw err;
+      state.withThinking = false;
       try {
-        res = await callOnce(ai, input, false, deadline);
+        res = await callOnce(ai, input, state, deadline);
       } catch (e2) {
         throw describeError(e2);
       }
@@ -120,7 +135,8 @@ export async function analyzeSticker(input: AnalyzeInput): Promise<AnalyzeOutput
     usage.thought += res.usage?.total_thought_tokens ?? 0;
     try {
       const result = normalizeResponse(res.output_text ?? '', input.width, input.height);
-      return { result, model: input.model, ms: Date.now() - started, usage, attempts: attempt };
+      const fallbackFrom = state.model !== input.model ? input.model : undefined;
+      return { result, model: state.model, ...(fallbackFrom ? { fallbackFrom } : {}), ms: Date.now() - started, usage, attempts: attempt };
     } catch (e) {
       if (!(e instanceof AnalyzeFormatError)) throw e;
       lastError = e;

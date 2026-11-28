@@ -70,7 +70,7 @@ try {
         const gtPolite = gtText.variants.find((v) => v.when.tone === 'polite')?.content ?? '';
         const row = { model, run, id: s.id, type: s.type, phrase: s.phrase };
         try {
-          const out = await analyzeSticker({ apiKey, model, pngBase64: png.toString('base64'), ...pngSize(new Uint8Array(png)) });
+          const out = await analyzeSticker({ apiKey, model, fallback: false, pngBase64: png.toString('base64'), ...pngSize(new Uint8Array(png)) });
           const r = out.result;
           const p = PRICE[model] ?? { input: 0, output: 0 };
           Object.assign(row, {

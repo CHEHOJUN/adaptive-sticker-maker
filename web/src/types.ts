@@ -44,6 +44,8 @@ export interface AnalyzeResult {
 export interface Analysis {
   status: 'pending' | 'running' | 'done' | 'error';
   model?: string;
+  /** 混雑で切り替えたときの、もともと指定されたモデル */
+  fallbackFrom?: string;
   error?: string;
   result?: AnalyzeResult;
   ms?: number;

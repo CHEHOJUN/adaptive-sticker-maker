@@ -82,7 +82,7 @@ export default function App() {
         .then((out) =>
           updateById(d.id, (cur) => ({
             ...applyAnalysis(cur, out.result),
-            analysis: { status: 'done', model: out.model, result: out.result, ms: out.ms, usage: out.usage },
+            analysis: { status: 'done', model: out.model, fallbackFrom: out.fallbackFrom, result: out.result, ms: out.ms, usage: out.usage },
           })),
         )
         .catch((e: Error) => updateById(d.id, { analysis: { status: 'error', model: ai.model, error: e.message } }))

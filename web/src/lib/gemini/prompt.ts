@@ -4,6 +4,11 @@
 export const MODELS = ['gemini-4-hydrogen', 'gemini-3.5-flash-lite', 'gemini-3.8-flash'] as const;
 export type ModelId = (typeof MODELS)[number];
 export const DEFAULT_MODEL: ModelId = 'gemini-4-hydrogen';
+/** 混雑（503）のときに切り替える先。速くて安い flash-lite（samples 9/9 正解・1〜3秒） */
+export const FALLBACK_MODEL: Partial<Record<ModelId, ModelId>> = {
+  'gemini-4-hydrogen': 'gemini-3.5-flash-lite',
+  'gemini-3.8-flash': 'gemini-3.5-flash-lite',
+};
 export const isModelId = (m: unknown): m is ModelId => typeof m === 'string' && (MODELS as readonly string[]).includes(m);
 
 export const SYSTEM_INSTRUCTION = `You analyze one LINE sticker image (transparent PNG) for a tool that helps the sticker's own artist split it into layers.

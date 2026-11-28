@@ -125,7 +125,10 @@ function AiPanel({ doc, aiMode, onReanalyze, onOpenAiSettings }: {
         <>
           {r.reason && <span>{r.reason}</span>}
           {doc.layoutType && doc.layoutType !== r.layoutType && <span className="hint">（作者の選択: {TYPE_NAME[doc.layoutType]}）</span>}
-          <span className="hint">{a.model} ・ {((a.ms ?? 0) / 1000).toFixed(1)}秒</span>
+          <span className="hint">
+            {a.model} ・ {((a.ms ?? 0) / 1000).toFixed(1)}秒
+            {a.fallbackFrom && `（${a.fallbackFrom} が混雑していたため切り替え）`}
+          </span>
         </>
       )}
       {a?.status === 'error' && (
