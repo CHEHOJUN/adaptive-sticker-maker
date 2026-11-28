@@ -1,5 +1,6 @@
 import { defineConfig } from 'vitest/config';
-import type { Plugin } from 'vite';
+import { loadEnv, type Plugin } from 'vite';
+import { handleAnalyzeRequest } from './src/lib/gemini/handler';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -56,8 +57,37 @@ function devSaveExport(): Plugin {
   };
 }
 
+/**
+ * 開発サーバー専用: Vercel 関数 api/analyze.ts と同じ処理を /api/analyze で動かす。
+ * キーはリポジトリ直下の .env の GEMINI_API_KEY（vercel login なしで開発できるように）。
+ */
+function devAnalyzeApi(): Plugin {
+  return {
+    name: 'dev-analyze-api',
+    apply: 'serve',
+    configureServer(server) {
+      const env = loadEnv('development', ROOT, '');
+      server.middlewares.use('/api/analyze', async (req, res) => {
+        const chunks: Buffer[] = [];
+        for await (const c of req) chunks.push(c as Buffer);
+        const headers = new Headers();
+        for (const [k, v] of Object.entries(req.headers)) if (typeof v === 'string') headers.set(k, v);
+        const request = new Request(`http://localhost${req.url ?? ''}`, {
+          method: req.method,
+          headers,
+          body: req.method === 'POST' ? Buffer.concat(chunks) : undefined,
+        });
+        const response = await handleAnalyzeRequest(request, { GEMINI_API_KEY: env.GEMINI_API_KEY, ACCESS_TOKEN: env.ACCESS_TOKEN });
+        res.statusCode = response.status;
+        response.headers.forEach((v, k) => res.setHeader(k, v));
+        res.end(await response.text());
+      });
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), devSaveExport()],
+  plugins: [react(), devSaveExport(), devAnalyzeApi()],
   server: { fs: { allow: [ROOT] } },
   test: { environment: 'node', include: ['tests/**/*.test.ts'] },
 });

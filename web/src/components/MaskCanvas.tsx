@@ -1,6 +1,6 @@
 // パーツ分けのキャンバス（ブラシ・矩形・自動選択・顔の範囲）
 import { useCallback, useEffect, useMemo, useRef } from 'react';
-import type { BBox, StickerDoc } from '../types';
+import type { BBox, Role, StickerDoc } from '../types';
 import { ALPHA_TH } from '../lib/image';
 import { magicWand, paintDisk, paintRect, paintStroke } from '../lib/labels';
 
@@ -26,6 +26,8 @@ interface Props {
   onBeginEdit: () => void;
   onCommit: () => void;
   onFace: (box: BBox) => void;
+  /** AI が示した範囲（点線の四角で表示するだけ） */
+  boxes?: Array<{ role: Role; bbox: BBox }>;
 }
 
 interface Drag {
@@ -91,6 +93,10 @@ export function MaskCanvas(p: Props) {
       ctx.strokeRect(b[0] * zoom + 1, b[1] * zoom + 1, b[2] * zoom - 2, b[3] * zoom - 2);
       ctx.restore();
     };
+    for (const b of p.boxes ?? []) {
+      const lbl = { character: 1, bubble: 2, text: 3 }[b.role];
+      rect(b.bbox, `rgb(${LABEL_COLORS[lbl].join(',')})`, [2, 3]);
+    }
     if (doc.faceBbox) {
       rect(doc.faceBbox, '#111111', [5, 4]);
       ctx.fillStyle = '#111111';
@@ -109,7 +115,7 @@ export function MaskCanvas(p: Props) {
       ctx.stroke();
       ctx.restore();
     }
-  }, [native, W, H, zoom, doc.faceBbox, p.tool, p.brushSize]);
+  }, [native, W, H, zoom, doc.faceBbox, p.tool, p.brushSize, p.boxes]);
 
   useEffect(() => {
     renderNative();

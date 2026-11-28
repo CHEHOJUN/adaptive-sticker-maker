@@ -51,7 +51,11 @@ cd web && npm install
 npm run dev        # http://localhost:5173 (개발 서버에서만 out/ 저장 버튼이 보임)
 npm test           # vitest (반전·합성·브러시 도구·sticker.json 스키마·정답 JSON 9건)
 npm run build      # tsc 타입 검사 + vite build → web/dist/
+npm run eval:analyze                          # M2: 후보 모델로 samples 9장 판정·문구 읽기·시간·비용 비교 (.env의 GEMINI_API_KEY)
+npm run eval:analyze -- --models gemini-3.5-flash-lite --runs 3 --limit 9
 ```
+- Gemini 호출은 `web/src/lib/gemini/`(프롬프트·스키마·정규화·호출) 한 곳에서. Interactions API(`ai.interactions.create`)를 쓰고 **항상 `store: false`**(Google 측 저장 금지).
+- `/api/analyze`는 `api/analyze.ts`(Vercel)와 개발 서버(vite.config.ts)가 같은 `handler.ts`를 쓴다. 개발 서버는 루트 `.env`의 키를 읽는다.
 - 배포는 Vercel. 루트 `vercel.json`(Root Directory = 저장소 루트, 출력 `web/dist`). 서버리스 함수는 루트 `api/`에 둔다.
-- 작업 상태는 메모리에만 있다(M1). 새로고침하거나, App에 훅을 추가해 HMR이 리셋되면 작업이 사라진다.
+- 작업 상태는 브라우저 IndexedDB에 저장된다(`web/src/lib/persist.ts`). 업로드 화면의 「保存した作業をすべて削除」로 지운다.
 (api/를 만들면 실행·테스트 명령을 여기에 추가할 것)

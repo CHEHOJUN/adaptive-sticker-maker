@@ -9,9 +9,11 @@ import {
 
 interface Props {
   docs: StickerDoc[];
+  aiEnabled: boolean;
   onAdd: (docs: StickerDoc[]) => void;
   onRename: (oldId: string, newId: string) => void;
   onRemove: (id: string) => void;
+  onClearAll: () => Promise<void>;
   onNext: () => void;
 }
 
@@ -21,7 +23,7 @@ const FEATURES = [
   { n: 3, title: '場面ごとの文言', body: 'タメ口／敬語など、場面ごとの文言を1画面で登録' },
 ];
 
-export function Upload({ docs, onAdd, onRename, onRemove, onNext }: Props) {
+export function Upload({ docs, aiEnabled, onAdd, onRename, onRemove, onClearAll, onNext }: Props) {
   const [over, setOver] = useState(false);
   const [busy, setBusy] = useState(false);
   const [rejected, setRejected] = useState<string[]>([]);
@@ -69,7 +71,10 @@ export function Upload({ docs, onAdd, onRename, onRemove, onNext }: Props) {
         data-testid="drop-zone"
       >
         <div className="big">スタンプのPNGをドラッグ＆ドロップ</div>
-        <div className="hint">複数枚・フォルダごとでもOK（最大 {MAX_W}×{MAX_H}・透過PNG）。画像はこのブラウザの中だけで処理されます。</div>
+        <div className="hint">
+          複数枚・フォルダごとでもOK（最大 {MAX_W}×{MAX_H}・透過PNG）。作業はこのブラウザの中に保存されます。
+          {aiEnabled ? ' アップロードすると AI が1枚ずつ自動で判定します（送るのは処理中の1枚だけ・保存なし）。' : ''}
+        </div>
         <div className="row" style={{ gap: 8 }}>
           <button className="btn" onClick={() => fileRef.current?.click()} disabled={busy}>ファイルを選択</button>
           <button className="btn" onClick={() => dirRef.current?.click()} disabled={busy}>フォルダを選択</button>
@@ -127,6 +132,16 @@ export function Upload({ docs, onAdd, onRename, onRemove, onNext }: Props) {
           ))}
           <div style={{ marginTop: 8 }}>
             <button className="btn-primary" onClick={onNext}>パーツ分けへ進む</button>
+          </div>
+          <div className="row" style={{ justifyContent: 'flex-end' }}>
+            <button
+              className="btn small"
+              onClick={async () => {
+                if (window.confirm(`このブラウザに保存した ${docs.length} 枚の作業をすべて削除します。元に戻せません。よろしいですか？`)) await onClearAll();
+              }}
+            >
+              保存した作業をすべて削除
+            </button>
           </div>
         </div>
       )}

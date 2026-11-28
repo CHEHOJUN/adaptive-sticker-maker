@@ -8,9 +8,11 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "eval:analyze": "node scripts/eval-analyze.mjs"
   },
   "dependencies": {
+    "@google/genai": "^3.6.1",
     "ajv": "^8.20.0",
     "jszip": "^3.10.2",
     "react": "^19.3.1",

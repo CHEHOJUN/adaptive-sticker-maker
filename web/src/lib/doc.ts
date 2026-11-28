@@ -34,6 +34,7 @@ export function createDoc(id: string, source: RGBAImage, sourceBytes: Blob): Sti
     variants: VARIANT_DEFS.map((v) => ({ ...v, content: '', image: null })),
     autoOutline: true,
     outlinePx: 3,
+    analysis: null,
   };
 }
 

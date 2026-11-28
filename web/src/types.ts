@@ -27,6 +27,29 @@ export interface PhraseVariant {
   image: RGBAImage | null;
 }
 
+/** Gemini の判定結果（スタンプ座標に変換済み） */
+export interface AnalyzeResult {
+  layoutType: LayoutType;
+  /** 判定理由（日本語で短く） */
+  reason: string;
+  /** 読み取った文言 */
+  text: string;
+  regions: Array<{ role: Role; bbox: BBox }>;
+  faceBbox: BBox | null;
+  facing: 'left' | 'right';
+  /** 場面ごとの文言の候補（テキストのみ。文字画像は作らない） */
+  suggestions: { polite: string; one: string; group: string };
+}
+
+export interface Analysis {
+  status: 'pending' | 'running' | 'done' | 'error';
+  model?: string;
+  error?: string;
+  result?: AnalyzeResult;
+  ms?: number;
+  usage?: { input: number; output: number; thought: number };
+}
+
 export interface StickerDoc {
   id: string;
   source: RGBAImage;
@@ -46,4 +69,6 @@ export interface StickerDoc {
   variants: PhraseVariant[];
   autoOutline: boolean;
   outlinePx: number;
+  /** AI の判定（使わないときは null） */
+  analysis: Analysis | null;
 }

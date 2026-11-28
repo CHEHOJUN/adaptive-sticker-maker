@@ -33,7 +33,7 @@ claude
 ## 배포 (Vercel)
 저장소 루트의 `vercel.json`이 빌드 방법을 지정합니다. Vercel 프로젝트의 **Root Directory는 비워 둔 채(저장소 루트)** 연결하세요.
 - 설치 `npm --prefix web ci` → 빌드 `npm --prefix web run build` → 배포 `web/dist`
-- M2부터는 루트 `api/`의 파일이 서버리스 함수(Gemini 프록시)가 되고, 키는 Vercel 환경 변수 `GEMINI_API_KEY`에 넣습니다.
+- 루트 `api/analyze.ts`가 서버리스 함수(Gemini 프록시)가 됩니다. Vercel 환경 변수에 `GEMINI_API_KEY`를 넣고, 공개 데모라면 `ACCESS_TOKEN`도 넣으세요(사이트의 「AI設定」에서 같은 토큰을 입력한 사람만 사용 가능). 변수 목록은 `.env.example` 참고.
 - Hobby(무료) 플랜은 비상업적 용도만 가능합니다(포트폴리오는 OK).
 
 ## 메모

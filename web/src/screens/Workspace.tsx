@@ -8,6 +8,8 @@ import { composeSticker, needsOutline, type Side } from '../lib/compose';
 import { VARIANT_LABEL, composeInput, getLayers } from '../lib/doc';
 import { bboxOf } from '../lib/image';
 import { clearLabel, countUnassigned, fillRemaining, growLabel, shrinkLabel } from '../lib/labels';
+import { isAiSuggestion, prefillFromRegions } from '../lib/gemini/apply';
+import type { AiMode } from '../lib/gemini/client';
 
 type Patch = Partial<StickerDoc> | ((d: StickerDoc) => Partial<StickerDoc>);
 
@@ -17,6 +19,9 @@ interface Props {
   onExport: () => void;
   /** スタンプごとの「元に戻す」履歴（スタンプを切り替えても消えないよう App が持つ） */
   undoStacks: Map<string, Uint8Array[]>;
+  aiMode: AiMode;
+  onReanalyze: () => void;
+  onOpenAiSettings: () => void;
 }
 
 const TYPES: Array<{ v: LayoutType; name: string; desc: string }> = [
@@ -27,7 +32,7 @@ const TYPES: Array<{ v: LayoutType; name: string; desc: string }> = [
 
 const rgb = (c: [number, number, number]) => `rgb(${c.join(',')})`;
 
-export function Workspace({ doc, update, onExport, undoStacks }: Props) {
+export function Workspace({ doc, update, onExport, undoStacks, aiMode, onReanalyze, onOpenAiSettings }: Props) {
   const [role, setRole] = useState<Role>('text');
   const [pane, setPane] = useState<'edit' | 'preview'>(doc.rev === 0 ? 'edit' : 'preview');
   const undo = useRef(undoStacks);
@@ -71,7 +76,8 @@ export function Workspace({ doc, update, onExport, undoStacks }: Props) {
 
   return (
     <div className="workspace">
-      <LayerPanel doc={doc} update={update} role={role} setRole={setRole} />
+      <LayerPanel doc={doc} update={update} role={role} setRole={setRole}
+        ai={<AiPanel doc={doc} aiMode={aiMode} onReanalyze={onReanalyze} onOpenAiSettings={onOpenAiSettings} />} />
       <div className="col">
         <div className="col-head">
           <div className="tabs">
@@ -92,9 +98,51 @@ export function Workspace({ doc, update, onExport, undoStacks }: Props) {
   );
 }
 
+/* ---------------- AI の判定 ---------------- */
+
+const TYPE_NAME: Record<LayoutType, string> = { A_separated: 'A 離れている', B_overlap: 'B 重なっている', C_bubble: 'C 吹き出し' };
+
+function AiPanel({ doc, aiMode, onReanalyze, onOpenAiSettings }: {
+  doc: StickerDoc; aiMode: AiMode; onReanalyze: () => void; onOpenAiSettings: () => void;
+}) {
+  const a = doc.analysis;
+  if (aiMode === 'off' && !a?.result) return null;
+  const r = a?.result;
+  return (
+    <div className="ai-box" data-testid="ai-panel">
+      <div className="head">
+        <span className="ai-tag">AI</span>
+        {!a && '未判定'}
+        {(a?.status === 'pending' || a?.status === 'running') && '判定中…'}
+        {a?.status === 'done' && r && `判定: ${TYPE_NAME[r.layoutType]}`}
+        {a?.status === 'error' && <span style={{ color: 'var(--danger)' }}>判定できませんでした</span>}
+        <span className="spacer" />
+        {aiMode !== 'off' && a?.status !== 'pending' && a?.status !== 'running' && (
+          <button className="btn small" onClick={onReanalyze}>{a ? '再判定' : '判定する'}</button>
+        )}
+      </div>
+      {r && a?.status === 'done' && (
+        <>
+          {r.reason && <span>{r.reason}</span>}
+          {doc.layoutType && doc.layoutType !== r.layoutType && <span className="hint">（作者の選択: {TYPE_NAME[doc.layoutType]}）</span>}
+          <span className="hint">{a.model} ・ {((a.ms ?? 0) / 1000).toFixed(1)}秒</span>
+        </>
+      )}
+      {a?.status === 'error' && (
+        <>
+          <span className="hint">{a.error}</span>
+          <span className="hint">手作業で続けられます。<button className="btn small" onClick={onOpenAiSettings}>AI設定</button></span>
+        </>
+      )}
+    </div>
+  );
+}
+
 /* ---------------- ① レイヤー ---------------- */
 
-function LayerPanel({ doc, update, role, setRole }: { doc: StickerDoc; update: (p: Patch) => void; role: Role; setRole: (r: Role) => void }) {
+function LayerPanel({ doc, update, role, setRole, ai }: {
+  doc: StickerDoc; update: (p: Patch) => void; role: Role; setRole: (r: Role) => void; ai: React.ReactNode;
+}) {
   const [overrideError, setOverrideError] = useState('');
   const isC = doc.layoutType === 'C_bubble';
   const items: Array<{ r: Role; icon: string; name: string; sub?: string }> = [
@@ -111,6 +159,7 @@ function LayerPanel({ doc, update, role, setRole }: { doc: StickerDoc; update: (
       </div>
 
       <div className="section-label">判定タイプ</div>
+      {ai}
       <div className="types" role="radiogroup" aria-label="判定タイプ">
         {TYPES.map((t) => (
           <label key={t.v} className={`type ${doc.layoutType === t.v ? 'on' : ''}`}>
@@ -205,6 +254,8 @@ function EditPane({ doc, update, role, beginEdit, commit, undoLast, canUndo }: {
   const [zoom, setZoom] = useState(1.5);
   const [overlay, setOverlay] = useState(true);
   const [showUnassigned, setShowUnassigned] = useState(true);
+  const [showAiBoxes, setShowAiBoxes] = useState(true);
+  const aiResult = doc.analysis?.status === 'done' ? doc.analysis.result : undefined;
   const label = LABEL[role];
   const unassigned = useMemo(() => countUnassigned(doc.labels, doc.source), [doc]);
   const act = (fn: () => void) => { beginEdit(); fn(); commit(); };
@@ -241,10 +292,22 @@ function EditPane({ doc, update, role, beginEdit, commit, undoLast, canUndo }: {
           <button className="tool" onClick={() => act(() => fillRemaining(doc.labels, doc.source, LABEL.character))} disabled={unassigned === 0}>残りをキャラクターに</button>
           <button className="tool" onClick={undoLast} disabled={!canUndo}>元に戻す</button>
         </div>
+        {aiResult && (
+          <div className="group">
+            <button
+              className="tool"
+              title="AIが示した範囲（四角）でレイヤーをざっくり塗ります。今の塗り分けは消えます（元に戻すで戻せます）"
+              onClick={() => act(() => prefillFromRegions({ ...doc, layoutType: doc.layoutType ?? aiResult.layoutType }, aiResult))}
+            >
+              AIの範囲で下塗り
+            </button>
+          </div>
+        )}
       </div>
       <div className="toolbar">
         <label><input type="checkbox" checked={overlay} onChange={(e) => setOverlay(e.target.checked)} />レイヤー色</label>
         <label><input type="checkbox" checked={showUnassigned} onChange={(e) => setShowUnassigned(e.target.checked)} />未割り当てを赤で表示</label>
+        {aiResult && <label><input type="checkbox" checked={showAiBoxes} onChange={(e) => setShowAiBoxes(e.target.checked)} />AIの範囲</label>}
         <span className="hint">
           塗る先: <b style={{ color: rgb(LABEL_COLORS[label]) }}>{roleName}</b>（左の一覧で切り替え）・Option/Alt を押しながらで消去・⌘Z で元に戻す
         </span>
@@ -253,6 +316,7 @@ function EditPane({ doc, update, role, beginEdit, commit, undoLast, canUndo }: {
         <MaskCanvas
           doc={doc} activeLabel={label} tool={tool} brushSize={brush} tolerance={tol} contiguous={contiguous} zoom={zoom}
           showOverlay={overlay} showUnassigned={showUnassigned}
+          boxes={showAiBoxes && aiResult ? aiResult.regions : undefined}
           onBeginEdit={beginEdit} onCommit={commit} onFace={(b: BBox) => update({ faceBbox: b })}
         />
       </div>
@@ -346,7 +410,10 @@ function PhrasePanel({ doc, update, onExport }: { doc: StickerDoc; update: (p: P
   const card = (v: PhraseVariant) => (
     <div className="phrase" key={v.key}>
       <div className="k">
-        {VARIANT_LABEL[v.key]}
+        <span className="row" style={{ gap: 6 }}>
+          {VARIANT_LABEL[v.key]}
+          {isAiSuggestion(doc, v.key) && <span className="ai-tag" title="AIの候補です。自由に書き換えてください">AI候補</span>}
+        </span>
         {v.key === 'casual' ? (
           <span>元の文字</span>
         ) : v.image ? (

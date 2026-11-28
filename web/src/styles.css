@@ -52,6 +52,12 @@ h1, h2, h3 { color: var(--gray900); margin: 0; }
 .thumb .dot { position: absolute; top: 4px; right: 4px; width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
 .thumb .dot.ok { background: var(--green); }
 .thumb .dot.ng { background: var(--danger); }
+.thumb .dot.run { background: #f2b600; animation: blink 1s ease-in-out infinite; }
+@keyframes blink { 50% { opacity: .3; } }
+
+.ai-box { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 12px; display: flex; flex-direction: column; gap: 4px; }
+.ai-box .head { display: flex; align-items: center; gap: 6px; font-weight: 700; color: var(--gray900); }
+.ai-tag { font-size: 10px; font-weight: 700; color: var(--green); border: 1px solid var(--green); border-radius: 4px; padding: 0 4px; line-height: 16px; }
 
 /* ---------- 3カラム ---------- */
 .workspace {
