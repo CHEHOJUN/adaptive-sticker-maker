@@ -1,8 +1,8 @@
 // Gemini API（Interactions API）で1枚を判定する。サーバー関数・開発サーバー・BYOK（ブラウザ）・評価スクリプトで共通
 import { GoogleGenAI } from '@google/genai';
 import type { AnalyzeResult } from '../../types';
-import { AnalyzeFormatError, normalizeResponse } from './normalize';
-import { RESPONSE_SCHEMA, SYSTEM_INSTRUCTION, USER_PROMPT, type ModelId } from './prompt';
+import { AnalyzeFormatError, normalizeResponse } from './normalize.js';
+import { RESPONSE_SCHEMA, SYSTEM_INSTRUCTION, USER_PROMPT, type ModelId } from './prompt.js';
 
 export interface AnalyzeInput {
   apiKey: string;

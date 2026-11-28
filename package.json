@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "description": "Vercel のサーバー関数（api/）を ESM として扱うためのファイル。依存関係は web/package.json",
+  "type": "module"
+}

@@ -1,8 +1,8 @@
 // /api/analyze のリクエスト処理（Vercel 関数と開発サーバーで共通。Web 標準の Request/Response）
 // 画像・結果は保存もログ出力もしない。届いた1枚を Gemini に渡して結果を返すだけ。
-import { analyzeSticker } from './analyze';
-import { AnalyzeFormatError, pngSize } from './normalize';
-import { DEFAULT_MODEL, isModelId } from './prompt';
+import { analyzeSticker } from './analyze.js';
+import { AnalyzeFormatError, pngSize } from './normalize.js';
+import { DEFAULT_MODEL, isModelId } from './prompt.js';
 
 export interface HandlerEnv {
   GEMINI_API_KEY?: string;
